@@ -2468,7 +2468,8 @@ task.spawn(function()
 		if getgenv()._PEAK_POPUP_CONN ~= conn then
 			return
 		end
-		-- HANYA kirim popup Info (hasil combine machine) DAN mengandung kata DUPED.
+		-- HANYA kirim popup Info yang mengonfirmasi dupe BENERAN.
+		-- "would have DUPED" itu cuma info hipotetis -> dilewat.
 		-- GlobalMessage / BrainrotSpawn / dll DILEWAT (biar ga spam Discord).
 		if tostring(popupType) ~= "Info" then
 			return
@@ -2479,8 +2480,12 @@ task.spawn(function()
 			msg = msg.Text or msg.Message
 		end
 		local txt = msg and tostring(msg) or ""
-		if txt ~= "" and string.find(string.upper(txt), "DUPED") then
-			send("**[ " .. tostring(popupType) .. " ]** " .. txt .. " — " .. username)
+		if txt ~= "" then
+			local low = string.lower(txt)
+			if string.find(low, "duplicated your brainrot", 1, true)
+				and not string.find(low, "would have", 1, true) then
+				send("**[ " .. tostring(popupType) .. " ]** " .. txt .. " — " .. username)
+			end
 		end
 	end)
 	getgenv()._PEAK_POPUP_CONN = conn
